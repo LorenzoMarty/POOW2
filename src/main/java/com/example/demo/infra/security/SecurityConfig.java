@@ -42,7 +42,10 @@ public class SecurityConfig {
                 .requestMatchers("/autor/**", "/livro/**", "/emprestimo/**", "/aluno/**", "/categoria/**", "/usuario/**"))
             .csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                // plain 403: sendError would forward to /error, which the web chain redirects to /login (302)
+                .accessDeniedHandler((req, res, ex) -> res.setStatus(HttpStatus.FORBIDDEN.value())))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/login").permitAll()
                 .requestMatchers("/usuario/**").hasRole("ADMIN")
