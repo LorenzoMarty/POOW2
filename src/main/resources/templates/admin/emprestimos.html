@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Empréstimos')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar(${email}, ${isAdmin}, 'emprestimos')}"></div>
+<main>
+<th:block th:replace="~{fragments/layout :: alertas}"></th:block>
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
+        <h1 class="h4 mb-0">Empréstimos</h1>
+        <button type="button" class="btn btn-laranja btn-sm" data-bs-toggle="modal" data-bs-target="#modalNovoEmprestimo"
+                th:disabled="${#lists.isEmpty(livros)}">+ Novo emprestimo</button>
+    </div>
+    <p class="resumo" th:text="'Empréstimos registrados: ' + ${#lists.size(emprestimos)}">Empréstimos registrados: 0</p>
+    <p class="resumo" th:if="${#lists.isEmpty(livros)}" style="margin-top:-.75rem">Nenhum livro disponível no momento — todos estão emprestados.</p>
+
+    <div class="modal fade" id="modalNovoEmprestimo" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/admin/emprestimos}" method="post">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5">Novo emprestimo</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label>Livro</label>
+                            <select name="livroId" class="form-select" required>
+                                <option th:each="l : ${livros}" th:value="${l.id}" th:text="${l.titulo}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label>Aluno</label>
+                            <select name="alunoId" class="form-select" required>
+                                <option th:each="a : ${alunos}" th:value="${a.id}" th:text="${a.nome}"></option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Data do emprestimo</label>
+                            <input type="date" name="dataEmprestimo" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-laranja">Registrar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive"><table class="table table-ficha" th:if="${not #lists.isEmpty(emprestimos)}">
+        <thead>
+        <tr><th>Livro</th><th>Usuário</th><th>Empréstimo</th><th>Devolução</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${emprestimos}" th:classappend="${e.status == 'ATIVO'} ? 'status-ativo' : 'status-devolvido'">
+            <td th:text="${e.livro.titulo}"></td>
+            <td th:text="${e.nomeUsuario}"></td>
+            <td th:text="${e.dataEmprestimo}"></td>
+            <td th:text="${e.dataDevolucao}"></td>
+            <td>
+                <span class="badge-status" th:classappend="${e.status == 'ATIVO'} ? 'badge-ativo' : 'badge-devolvido'" th:text="${e.status}"></span>
+            </td>
+            <td class="d-flex gap-1">
+                <form th:if="${e.status == 'ATIVO'}" th:action="@{/admin/emprestimos/{id}/devolver(id=${e.id})}" method="post">
+                    <button type="submit" class="btn btn-sm btn-laranja">Devolver</button>
+                </form>
+                <form th:action="@{/admin/emprestimos/{id}/excluir(id=${e.id})}" method="post"
+                      onsubmit="return confirm('Remover este emprestimo?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remover</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table></div>
+
+    <div class="vazio" th:if="${#lists.isEmpty(emprestimos)}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 19.5V5.5a1 1 0 0 1 1-1h5v16H5a1 1 0 0 1-1-1Z"/><path d="M10 4.5h9a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-9"/><path d="M4 8h6M4 12h6M4 16h6"/></svg>
+        <p>Nenhum emprestimo registrado ainda.</p>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</main>
+</body>
+</html>

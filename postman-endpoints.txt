@@ -1,0 +1,180 @@
+POOW2 - COLECAO DE ENDPOINTS PARA POSTMAN
+=========================================
+
+VARIAVEIS (Postman > Environment)
+  baseUrl = http://localhost:8080
+  token   = (cole aqui o JWT devolvido por POST /login)
+  Rotas protegidas: Authorization -> Bearer Token -> {{token}}
+  Content-Type: application/json nos POST/PUT com body.
+
+PERMISSOES
+  ADMIN        : tudo
+  ALUNO        : somente GET em /autor, /livro, /emprestimo, /categoria
+  /usuario/**  : somente ADMIN
+  /aluno/**    : somente ADMIN
+  Sem token    : 401 | Sem permissao: 403
+
+Swagger UI (publico): {{baseUrl}}/swagger-ui.html
+
+-----------------------------------------
+0. AUTENTICACAO (publico)
+-----------------------------------------
+POST {{baseUrl}}/login
+Body:
+{
+  "login": "admin@biblioteca.com",
+  "senha": "<ADMIN_PASSWORD definida no ambiente>"
+}
+Resposta 200: { "token": "..." }
+Dica (aba Tests do Postman):
+  pm.environment.set("token", pm.response.json().token);
+
+-----------------------------------------
+1. USUARIO (ADMIN)
+-----------------------------------------
+POST   {{baseUrl}}/usuario
+Body:
+{
+  "login": "novo@biblioteca.com",
+  "senha": "123456",
+  "permissao": "ADMIN"
+}
+(permissao: ADMIN | ALUNO; senha 6-72 caracteres)
+
+GET    {{baseUrl}}/usuario
+GET    {{baseUrl}}/usuario/1
+
+-----------------------------------------
+2. AUTOR (GET: ALUNO/ADMIN; demais: ADMIN)
+-----------------------------------------
+GET    {{baseUrl}}/autor
+GET    {{baseUrl}}/autor/1
+POST   {{baseUrl}}/autor
+Body:
+{
+  "nome": "Machado de Assis",
+  "nacionalidade": "Brasileira"
+}
+PUT    {{baseUrl}}/autor/1
+Body:
+{
+  "nome": "Machado de Assis",
+  "nacionalidade": "Brasileiro"
+}
+DELETE {{baseUrl}}/autor/1
+
+-----------------------------------------
+3. CATEGORIA (GET: ALUNO/ADMIN; demais: ADMIN)
+-----------------------------------------
+GET    {{baseUrl}}/categoria
+GET    {{baseUrl}}/categoria/1
+POST   {{baseUrl}}/categoria
+Body:
+{
+  "nome": "Romance"
+}
+PUT    {{baseUrl}}/categoria/1
+Body:
+{
+  "nome": "Ficcao"
+}
+DELETE {{baseUrl}}/categoria/1
+
+-----------------------------------------
+4. LIVRO (GET: ALUNO/ADMIN; demais: ADMIN)
+-----------------------------------------
+GET    {{baseUrl}}/livro
+GET    {{baseUrl}}/livro/1
+POST   {{baseUrl}}/livro
+Body:
+{
+  "titulo": "Dom Casmurro",
+  "isbn": "978-85-359-0277-5",
+  "anoPublicacao": 1899,
+  "quantidade": 5,
+  "autorId": 1,
+  "categoriaIds": [1]
+}
+PUT    {{baseUrl}}/livro/1
+Body:
+{
+  "titulo": "Dom Casmurro",
+  "isbn": "978-85-359-0277-5",
+  "anoPublicacao": 1899,
+  "quantidade": 3,
+  "autorId": 1,
+  "categoriaIds": [1]
+}
+DELETE {{baseUrl}}/livro/1
+
+-----------------------------------------
+5. ALUNO (somente ADMIN)
+-----------------------------------------
+GET    {{baseUrl}}/aluno
+GET    {{baseUrl}}/aluno/1
+GET    {{baseUrl}}/aluno/uuid/{{alunoUuid}}
+POST   {{baseUrl}}/aluno
+Body:
+{
+  "nome": "Maria Silva",
+  "matricula": "2024001",
+  "email": "maria@aluno.com",
+  "senha": "123456",
+  "endereco": {
+    "complemento": "Apto 12",
+    "bairro": "Centro",
+    "cep": "01001-000",
+    "numero": "100",
+    "cidade": "Sao Paulo",
+    "uf": "SP"
+  }
+}
+PUT    {{baseUrl}}/aluno/1
+PUT    {{baseUrl}}/aluno/uuid/{{alunoUuid}}
+Body (ambos):
+{
+  "nome": "Maria Silva Souza",
+  "matricula": "2024001",
+  "endereco": {
+    "complemento": "Apto 12",
+    "bairro": "Centro",
+    "cep": "01001-000",
+    "numero": "100",
+    "cidade": "Sao Paulo",
+    "uf": "SP"
+  }
+}
+DELETE {{baseUrl}}/aluno/1
+
+-----------------------------------------
+6. EMPRESTIMO (GET: ALUNO/ADMIN; demais: ADMIN)
+-----------------------------------------
+GET    {{baseUrl}}/emprestimo
+GET    {{baseUrl}}/emprestimo/1
+POST   {{baseUrl}}/emprestimo
+Body:
+{
+  "livroId": 1,
+  "nomeUsuario": "Maria Silva",
+  "dataEmprestimo": "2026-12-01",
+  "dataDevolucao": null,
+  "status": "ATIVO",
+  "alunoId": 1
+}
+PUT    {{baseUrl}}/emprestimo/1
+Body:
+{
+  "livroId": 1,
+  "nomeUsuario": "Maria Silva",
+  "dataEmprestimo": "2026-12-01",
+  "dataDevolucao": "2026-12-08",
+  "status": "DEVOLVIDO",
+  "alunoId": 1
+}
+DELETE {{baseUrl}}/emprestimo/1
+
+-----------------------------------------
+ORDEM SUGERIDA DE TESTE
+-----------------------------------------
+login -> autor -> categoria -> livro -> aluno -> emprestimo -> GETs -> PUTs -> DELETEs
+(IDs 1 assumem banco vazio; use os ids devolvidos nas respostas.)

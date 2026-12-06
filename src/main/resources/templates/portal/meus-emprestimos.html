@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meus empréstimos')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar(${email}, ${isAdmin}, 'meus-emprestimos')}"></div>
+<main>
+<th:block th:replace="~{fragments/layout :: alertas}"></th:block>
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
+        <h1 class="h4 mb-0">Meus empréstimos</h1>
+        <a th:href="@{/portal/catalogo}" class="btn btn-outline-primary btn-sm">Voltar ao catalogo</a>
+    </div>
+    <p class="resumo" th:text="'Empréstimos no seu histórico: ' + ${#lists.size(emprestimos)}">Empréstimos no seu histórico: 0</p>
+
+    <div class="table-responsive"><table class="table table-ficha" th:if="${not #lists.isEmpty(emprestimos)}">
+        <thead>
+        <tr><th>Livro</th><th>Empréstimo</th><th>Devolução</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${emprestimos}" th:classappend="${e.status == 'ATIVO'} ? 'status-ativo' : 'status-devolvido'">
+            <td th:text="${e.livro.titulo}"></td>
+            <td th:text="${e.dataEmprestimo}"></td>
+            <td th:text="${e.dataDevolucao}"></td>
+            <td>
+                <span class="badge-status" th:classappend="${e.status == 'ATIVO'} ? 'badge-ativo' : 'badge-devolvido'" th:text="${e.status}"></span>
+            </td>
+            <td>
+                <form th:if="${e.status == 'ATIVO'}" th:action="@{/portal/meus-emprestimos/{id}/devolver(id=${e.id})}" method="post">
+                    <button type="submit" class="btn btn-sm btn-laranja">Devolver</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table></div>
+
+    <div class="vazio" th:if="${#lists.isEmpty(emprestimos)}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 19.5V5.5a1 1 0 0 1 1-1h5v16H5a1 1 0 0 1-1-1Z"/><path d="M10 4.5h9a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-9"/><path d="M4 8h6M4 12h6M4 16h6"/></svg>
+        <p>Voce ainda nao pegou nenhum livro emprestado.</p>
+    </div>
+</div>
+</main>
+</body>
+</html>

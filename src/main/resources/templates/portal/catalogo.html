@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Catálogo')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar(${email}, ${isAdmin}, 'catalogo')}"></div>
+<main>
+<th:block th:replace="~{fragments/layout :: alertas}"></th:block>
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
+        <h1 class="h4 mb-0">Catálogo de livros</h1>
+        <a th:href="@{/portal/meus-emprestimos}" class="btn btn-outline-primary btn-sm">Meus empréstimos</a>
+    </div>
+    <p class="resumo" th:text="'Títulos disponíveis: ' + ${#lists.size(livros)}">Títulos disponíveis: 0</p>
+
+    <div class="catalogo-grid" th:if="${not #lists.isEmpty(livros)}">
+        <div class="livro-card" th:each="l : ${livros}">
+            <h3 th:text="${l.titulo}"></h3>
+            <p class="autor" th:text="${l.autor.nome}"></p>
+            <p class="meta" th:text="${l.anoPublicacao} + ' · ISBN ' + ${l.isbn}"></p>
+            <p class="meta" th:text="(${l.quantidade} - ${emprestadosPorLivro.getOrDefault(l.id, 0)}) + ' de ' + ${l.quantidade} + ' disponíveis'"></p>
+            <p class="meta" th:if="${not #lists.isEmpty(l.categorias)}"><span class="chip" th:each="c : ${l.categorias}" th:text="${c.nome}"></span></p>
+            <form th:action="@{/portal/catalogo/{id}/emprestar(id=${l.id})}" method="post"
+                  th:with="disponiveis=${l.quantidade - emprestadosPorLivro.getOrDefault(l.id, 0)}">
+                <button type="submit" class="btn btn-sm btn-laranja w-100" th:disabled="${disponiveis <= 0}"
+                        th:text="${disponiveis > 0} ? 'Pegar emprestado' : 'Indisponível'">Pegar emprestado</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="vazio" th:if="${#lists.isEmpty(livros)}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 19.5V5.5a1 1 0 0 1 1-1h5v16H5a1 1 0 0 1-1-1Z"/><path d="M10 4.5h9a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-9"/><path d="M4 8h6M4 12h6M4 16h6"/></svg>
+        <p>Nenhum livro disponível no momento.</p>
+    </div>
+</div>
+</main>
+</body>
+</html>

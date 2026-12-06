@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Livros')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar(${email}, ${isAdmin}, 'livros')}"></div>
+<main>
+<th:block th:replace="~{fragments/layout :: alertas}"></th:block>
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
+        <h1 class="h4 mb-0">Livros</h1>
+        <button type="button" class="btn btn-laranja btn-sm" data-bs-toggle="modal" data-bs-target="#modalNovoLivro">+ Novo livro</button>
+    </div>
+    <p class="resumo" th:text="'Livros cadastrados: ' + ${#lists.size(livros)}">Livros cadastrados: 0</p>
+
+    <div class="modal fade" id="modalNovoLivro" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/admin/livros}" method="post">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5">Novo livro</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label>Título</label>
+                            <input type="text" name="titulo" class="form-control" required>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-5">
+                                <label>ISBN</label>
+                                <input type="text" name="isbn" class="form-control" required>
+                            </div>
+                            <div class="col-4">
+                                <label>Ano</label>
+                                <input type="number" name="anoPublicacao" class="form-control" required>
+                            </div>
+                            <div class="col-3">
+                                <label>Exemplares</label>
+                                <input type="number" name="quantidade" class="form-control" min="1" value="1" required>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label>Autor</label>
+                            <select name="autorId" class="form-select" required>
+                                <option th:each="a : ${autores}" th:value="${a.id}" th:text="${a.nome}"></option>
+                            </select>
+                        </div>
+                        <div class="mt-3" th:unless="${#lists.isEmpty(categorias)}">
+                            <label>Categorias <span class="text-muted">(opcional)</span></label>
+                            <div class="chips-selecao">
+                                <div class="form-check" th:each="c : ${categorias}">
+                                    <input class="form-check-input" type="checkbox" name="categoriaIds" th:value="${c.id}" th:id="${'cat' + c.id}">
+                                    <label class="form-check-label" th:for="${'cat' + c.id}" th:text="${c.nome}"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-laranja">Adicionar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive"><table class="table table-ficha" th:if="${not #lists.isEmpty(livros)}">
+        <thead>
+        <tr><th>Título</th><th>ISBN</th><th>Ano</th><th>Autor</th><th>Categorias</th><th>Disponível</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="l : ${livros}">
+            <td th:text="${l.titulo}"></td>
+            <td th:text="${l.isbn}"></td>
+            <td th:text="${l.anoPublicacao}"></td>
+            <td th:text="${l.autor.nome}"></td>
+            <td><span class="chip" th:each="c : ${l.categorias}" th:text="${c.nome}"></span></td>
+            <td th:text="(${l.quantidade} - ${emprestadosPorLivro.getOrDefault(l.id, 0)}) + ' de ' + ${l.quantidade}"></td>
+            <td>
+                <form th:action="@{/admin/livros/{id}/excluir(id=${l.id})}" method="post"
+                      onsubmit="return confirm('Remover este livro?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remover</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table></div>
+
+    <div class="vazio" th:if="${#lists.isEmpty(livros)}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 19.5V5.5a1 1 0 0 1 1-1h5v16H5a1 1 0 0 1-1-1Z"/><path d="M10 4.5h9a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-9"/><path d="M4 8h6M4 12h6M4 16h6"/></svg>
+        <p th:if="${#lists.isEmpty(autores)}">Cadastre um autor antes de adicionar livros.</p>
+        <p th:unless="${#lists.isEmpty(autores)}">Nenhum livro cadastrado ainda. Use o formulário acima para adicionar o primeiro.</p>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</main>
+</body>
+</html>
