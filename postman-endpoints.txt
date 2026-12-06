@@ -2,7 +2,7 @@ POOW2 - COLECAO DE ENDPOINTS PARA POSTMAN
 =========================================
 
 VARIAVEIS (Postman > Environment)
-  baseUrl = http://localhost:8080
+  baseUrl = http://localhost:8080/biblioteca
   token   = (cole aqui o JWT devolvido por POST /login)
   Rotas protegidas: Authorization -> Bearer Token -> {{token}}
   Content-Type: application/json nos POST/PUT com body.
